@@ -1,0 +1,65 @@
+---
+title: "Exploring the mtcars Dataset"
+author: "Quinn"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(ggplot2)
+library(dplyr)
+```
+
+## Overview
+
+This report explores the built-in `mtcars` dataset, which contains fuel consumption and performance data for 32 cars from 1973–74.
+
+```{r summary}
+summary(mtcars[, c("mpg", "hp", "wt", "cyl")])
+```
+
+## Fuel Efficiency
+
+Cars in this dataset average **`r round(mean(mtcars$mpg), 1)` MPG**, ranging from `r min(mtcars$mpg)` to `r max(mtcars$mpg)`.
+
+```{r histogram}
+ggplot(mtcars, aes(x = mpg)) +
+  geom_histogram(bins = 10, fill = "steelblue", colour = "white") +
+  labs(title = "Distribution of Fuel Efficiency", x = "MPG", y = "Count") +
+  theme_minimal()
+```
+
+## Weight vs MPG
+
+Heavier cars tend to be less fuel efficient. The correlation is **`r round(cor(mtcars$wt, mtcars$mpg), 2)`**.
+
+```{r scatter}
+ggplot(mtcars, aes(x = wt, y = mpg, colour = factor(cyl))) +
+  geom_point(size = 3, alpha = 0.8) +
+  geom_smooth(method = "lm", se = TRUE, colour = "grey40") +
+  labs(
+    title  = "Weight vs MPG",
+    x      = "Weight (1000 lbs)",
+    y      = "Miles per Gallon",
+    colour = "Cylinders"
+  ) +
+  theme_minimal()
+```
+
+## By Cylinder Count
+
+```{r cylinders}
+mtcars |>
+  group_by(cyl) |>
+  summarise(
+    Cars       = n(),
+    `Avg MPG`  = round(mean(mpg), 1),
+    `Avg HP`   = round(mean(hp), 1)
+  ) |>
+  knitr::kable()
+```
+
+## Conclusion
+
+More cylinders generally means more horsepower but worse fuel economy. 4-cylinder cars average `r round(mean(mtcars$mpg[mtcars$cyl==4]), 1)` MPG vs `r round(mean(mtcars$mpg[mtcars$cyl==8]), 1)` MPG for 8-cylinder cars.
